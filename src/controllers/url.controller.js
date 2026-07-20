@@ -21,6 +21,32 @@ const generateNewUrl = async (req, res) => {
     .json({ Message: "Short url generated successfully.", id: shortId });
 };
 
-const getUrl = async () => {};
+const getUrl = async (req, res) => {
+  const shortId = req.params.shortId;
 
-export { generateNewUrl, getUrl };
+  const entry = await URL.findOneAndUpdate(
+    { shortId },
+    {
+      $push: {
+        visitHistory: { timestamp: Date.now() },
+      },
+    }
+  );
+
+  res.redirect(entry.redirectUrl);
+};
+
+const getAnalytics = async (req, res) => {
+  const shortId = req.params.shortId;
+
+  const result = await URL.findOne({ shortId });
+
+  return res
+    .status(200)
+    .json({
+      totalClicks: result.visitHistory.length,
+      analytics: result.visitHistory,
+    });
+};
+
+export { generateNewUrl, getUrl, getAnalytics };
