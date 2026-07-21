@@ -11,7 +11,13 @@ const urlSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    visitHistory: [{ timestamp: { type: Number } }],
+    visitHistory: [
+      {
+        timestamp: { type: Number },
+        country: { type: String, default: "Unknown" },
+        city: { type: String, default: "Unknown" },
+      },
+    ],
   },
   { timestamps: true }
 );

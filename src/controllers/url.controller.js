@@ -23,14 +23,34 @@ const generateNewUrl = async (req, res) => {
 
 const getUrl = async (req, res) => {
   const shortId = req.params.shortId;
+  let userIp = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
+  let geoData = { country: "Unknown", city: "Unknown" };
+
+  try {
+    userIp === "::1" || userIp === "127.0.0.1" ? (userIp = "8.8.8.8") : userIp;
+    const response = await fetch(`http://ip-api.com/json/${userIp}`);
+    const data = await response.json();
+
+    if (data.status === "success") {
+      geoData.country = data.countryCode;
+      geoData.city = data.city;
+    }
+  } catch (error) {
+    console.error("IP Lookup failed, continuing with fallback:", error);
+  }
 
   const entry = await URL.findOneAndUpdate(
     { shortId },
     {
       $push: {
-        visitHistory: { timestamp: Date.now() },
+        visitHistory: {
+          timestamp: Date.now(),
+          country: geoData.country,
+          city: geoData.city,
+        },
       },
-    }
+    },
+    { returnDocument: "after" }
   );
 
   res.redirect(entry.redirectUrl);
@@ -41,12 +61,10 @@ const getAnalytics = async (req, res) => {
 
   const result = await URL.findOne({ shortId });
 
-  return res
-    .status(200)
-    .json({
-      totalClicks: result.visitHistory.length,
-      analytics: result.visitHistory,
-    });
+  return res.status(200).json({
+    totalClicks: result.visitHistory.length,
+    analytics: result.visitHistory,
+  });
 };
 
 export { generateNewUrl, getUrl, getAnalytics };
