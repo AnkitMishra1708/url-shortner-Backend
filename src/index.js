@@ -1,15 +1,8 @@
-import express from "express";
 import "dotenv/config";
 import connectDB from "./db/db.js";
+import { app } from "./app.js";
 
-const app = express();
 const port = process.env.PORT || 8080;
-
-app.use(express.json());
-
-// Routes
-import urlRoute from "./routes/url.routes.js";
-app.use("/api/url", urlRoute);
 
 connectDB()
   .then(() => {
