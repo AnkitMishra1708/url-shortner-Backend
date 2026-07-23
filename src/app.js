@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 
 const app = express();
 
+app.set('trust proxy', false); 
 app.use(
   cors({
     origin: process.env.CORS_ORIGIN,

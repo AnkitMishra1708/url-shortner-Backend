@@ -30,7 +30,7 @@ const generateNewUrl = async (req, res) => {
 
 const getUrl = async (req, res) => {
   const shortId = req.params.shortId;
-  let userIp = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
+  let userIp = req.ip
   let geoData = { country: "Unknown", city: "Unknown" };
 
   try {
