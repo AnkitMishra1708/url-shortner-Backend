@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
@@ -13,6 +14,13 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true, limit: "5kb" }));
 app.use(cookieParser());
+
+/*app.use((req, res, next) => {
+  console.log(`Request received: ${req.method} ${req.url}`);
+  console.log(req.headers);
+  console.log(req.cookies);
+  next();
+});*/
 
 // Routes
 import userRoute from "./routes/user.route.js";

@@ -8,9 +8,16 @@ const generateNewUrl = async (req, res) => {
     return res.status(400).json({ error: "Url is required!" });
   }
 
+  if (!req.user || !req.user._id) {
+    return res
+      .status(401)
+      .json({ error: "Unauthorized. User data not found." });
+  }
+
   const shortId = shortid.generate();
 
   await URL.create({
+    user: req.user._id,
     shortId: shortId,
     redirectUrl: body.url,
     visitHistory: [],

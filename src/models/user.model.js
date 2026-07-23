@@ -1,21 +1,20 @@
 import mongoose from "mongoose";
+import jwt from "jsonwebtoken";
 
 const userSchema = new mongoose.Schema(
   {
     fullName: {
-      fullName: {
-        type: String,
-        required: [true, "FullName is required."],
-      },
-      email: {
-        type: String,
-        required: [true, "Email is required."],
-        unique: true,
-        trim: true,
-      },
-      refreshToken: {
-        type: String,
-      },
+      type: String,
+      required: [true, "FullName is required."],
+    },
+    email: {
+      type: String,
+      required: [true, "Email is required."],
+      unique: true,
+      trim: true,
+    },
+    refreshToken: {
+      type: String,
     },
   },
   { timestamps: true }
@@ -47,6 +46,6 @@ userSchema.methods.generateRefreshToken = function () {
   );
 };
 
-const User = userSchema.model("User", userSchema);
+const User = mongoose.model("User", userSchema);
 
 export { User };
